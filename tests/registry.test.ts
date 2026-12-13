@@ -21,11 +21,12 @@ describe("model registry", () => {
     }
   });
 
-  it("sets a positive minCacheTokens on every model with cacheRead and keeps longContext >= base rates", () => {
+  it("sets a positive minCacheTokens and source on every model with cacheRead and keeps longContext >= base rates", () => {
     for (const m of MODELS) {
       if (m.list.cacheRead !== undefined) {
         expect(m.minCacheTokens).toBeDefined();
         expect(m.minCacheTokens!).toBeGreaterThan(0);
+        expect(m.minCacheTokensSource).toMatch(/^https:\/\//);
       }
       if (m.longContext) {
         expect(m.longContext.aboveInputTokens).toBeGreaterThan(0);
