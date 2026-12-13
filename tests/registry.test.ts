@@ -20,4 +20,22 @@ describe("model registry", () => {
       }
     }
   });
+
+  it("sets a positive minCacheTokens on every model with cacheRead and keeps longContext >= base rates", () => {
+    for (const m of MODELS) {
+      if (m.list.cacheRead !== undefined) {
+        expect(m.minCacheTokens).toBeDefined();
+        expect(m.minCacheTokens!).toBeGreaterThan(0);
+      }
+      if (m.longContext) {
+        expect(m.longContext.aboveInputTokens).toBeGreaterThan(0);
+        expect(m.longContext.list.input).toBeGreaterThanOrEqual(m.list.input);
+        expect(m.longContext.list.output).toBeGreaterThanOrEqual(m.list.output);
+        if (m.longContext.batch && m.batch) {
+          expect(m.longContext.batch.input).toBeGreaterThanOrEqual(m.batch.input);
+          expect(m.longContext.batch.output).toBeGreaterThanOrEqual(m.batch.output);
+        }
+      }
+    }
+  });
 });
