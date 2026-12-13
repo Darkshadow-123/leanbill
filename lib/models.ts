@@ -15,7 +15,7 @@ import type { ModelClass, Provider, Tier } from "./types";
  * ENGINE_VERSION so old shared reports are clearly tied to the prices they used.
  */
 export const CHECKED = "2026-12-13";
-export const ENGINE_VERSION = "2026-12-13.1";
+export const ENGINE_VERSION = "2026-12-13.2";
 
 export interface RateCard {
   input: number;
@@ -53,6 +53,8 @@ export interface ModelInfo {
   minCacheTokensSource?: string;
   /** True when official docs do not publish a per-model floor and a conservative assumption is used. */
   minCacheTokensAssumed?: boolean;
+  /** Trailing input tokens re-processed at standard input rate on multi-turn/agentic requests (e.g. Gemini 4 2,050). */
+  uncachedTailTokens?: number;
   /** Higher rates for prompts exceeding `aboveInputTokens`, when the provider publishes them. */
   longContext?: LongContextCard;
   /** 'automatic' = the provider caches repeated prefixes for you; 'explicit' = you opt in. */
@@ -84,13 +86,14 @@ export const MODELS: ModelInfo[] = [
     batch: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, stacksWithCache: true },
     minCacheTokens: 1024,
     minCacheTokensSource: OPENAI_CACHE,
+    cacheMode: "automatic",
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 16, output: 60, cacheRead: 0.8, cacheWrite: 20 },
       batch: { input: 8, output: 30, cacheRead: 0.4, cacheWrite: 10, stacksWithCache: true },
     },
     pricingUrl: OPENAI, tierUrl: OPENAI,
-    note: `Short-context (<=272K) and >272K rates verified; 1,024-token cache minimum (${OPENAI_CACHE}).`,
+    note: `Short-context (<=272K) and >272K rates verified; automatic caching with 1,024-token minimum (${OPENAI_CACHE}).`,
   },
   {
     id: "gpt-6.2-sol", provider: "openai", name: "GPT-6.2 Sol", cls: "mid", baseTier: 2,
@@ -98,13 +101,14 @@ export const MODELS: ModelInfo[] = [
     batch: { input: 1, output: 5, cacheRead: 0.05, cacheWrite: 1.25, stacksWithCache: true },
     minCacheTokens: 1024,
     minCacheTokensSource: OPENAI_CACHE,
+    cacheMode: "automatic",
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 4, output: 15, cacheRead: 0.2, cacheWrite: 5 },
       batch: { input: 2, output: 7.5, cacheRead: 0.1, cacheWrite: 2.5, stacksWithCache: true },
     },
     pricingUrl: OPENAI, tierUrl: OPENAI,
-    note: `Short-context (<=272K) and >272K rates verified; 1,024-token cache minimum (${OPENAI_CACHE}).`,
+    note: `Short-context (<=272K) and >272K rates verified; automatic caching with 1,024-token minimum (${OPENAI_CACHE}).`,
   },
   {
     id: "gpt-6-luna", provider: "openai", name: "GPT-6 Luna", cls: "small", baseTier: 3,
@@ -112,13 +116,14 @@ export const MODELS: ModelInfo[] = [
     batch: { input: 0.05, output: 0.25, cacheRead: 0.005, cacheWrite: 0.0625, stacksWithCache: true },
     minCacheTokens: 1024,
     minCacheTokensSource: OPENAI_CACHE,
+    cacheMode: "automatic",
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 0.2, output: 0.75, cacheRead: 0.02, cacheWrite: 0.25 },
       batch: { input: 0.1, output: 0.375, cacheRead: 0.01, cacheWrite: 0.125, stacksWithCache: true },
     },
     pricingUrl: OPENAI, tierUrl: OPENAI,
-    note: `Short-context (<=272K) and >272K rates verified; 1,024-token cache minimum (${OPENAI_CACHE}).`,
+    note: `Short-context (<=272K) and >272K rates verified; automatic caching with 1,024-token minimum (${OPENAI_CACHE}).`,
   },
   // ------------------------------------------------------------- Anthropic
   {
@@ -173,9 +178,10 @@ export const MODELS: ModelInfo[] = [
     batch: { input: 2, output: 10, cacheRead: 0.1, stacksWithCache: true },
     minCacheTokens: 4096,
     minCacheTokensSource: GOOGLE_CACHE,
+    uncachedTailTokens: 2050,
     cacheMode: "automatic",
     pricingUrl: GOOGLE, tierUrl: GOOGLE,
-    note: `Implicit caching only (4,096-token floor per ${GOOGLE_CACHE}). From 2027-01-12 cache writes cost 1.25x input.`,
+    note: `Implicit caching only (4,096-token floor and 2,050-token uncached trailing window per https://aistudio.google.com/docs/caching). From 2027-01-12 cache writes cost 1.25x input.`,
   },
   {
     id: "gemini-4-hydrogen", provider: "google", name: "Gemini 4 Hydrogen", cls: "mid", baseTier: 2,
@@ -183,9 +189,10 @@ export const MODELS: ModelInfo[] = [
     batch: { input: 0.75, output: 3.75, cacheRead: 0.0375, stacksWithCache: true },
     minCacheTokens: 4096,
     minCacheTokensSource: GOOGLE_CACHE,
+    uncachedTailTokens: 2050,
     cacheMode: "automatic",
     pricingUrl: GOOGLE, tierUrl: GOOGLE,
-    note: `Implicit caching only (4,096-token floor per ${GOOGLE_CACHE}). From 2027-01-12 cache writes cost 1.25x input.`,
+    note: `Implicit caching only (4,096-token floor and 2,050-token uncached trailing window per https://aistudio.google.com/docs/caching). From 2027-01-12 cache writes cost 1.25x input.`,
   },
   {
     id: "gemini-3.5-flash-lite", provider: "google", name: "Gemini 3.5 Flash-Lite", cls: "small", baseTier: 3,

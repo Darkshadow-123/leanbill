@@ -10,7 +10,7 @@ Where a provider has no separate write fee, writes are billed as normal input.
 ## OpenAI
 Sources:
 - Pricing: https://developers.openai.com/api/docs/pricing (Standard & Batch, short-context ≤272K and long-context >272K) — checked 2026-12-13
-- Prompt caching minimum: https://developers.openai.com/api/docs/guides/prompt-caching (minimum cacheable prefix: 1,024 visible input tokens for GPT-5.6 and later) — checked 2026-12-13
+- Prompt caching minimum: https://developers.openai.com/api/docs/guides/prompt-caching (automatic caching; minimum cacheable prefix: 1,024 visible input tokens for GPT-5.6 and later) — checked 2026-12-13
 
 Rows:
 - `gpt-6.3-astra`: short-context input $8.00 / output $40.00 / cache read $0.40 / 30m write $10.00; batch $4.00 / $20.00 / $0.20 / $5.00. Long-context (>272K): input $16.00 / output $60.00 / cache read $0.80 / 30m write $20.00; batch $8.00 / $30.00 / $0.40 / $10.00. `minCacheTokens`: 1,024.
@@ -34,7 +34,7 @@ Rows:
 ## Google (Gemini API, paid tier, Standard)
 Sources:
 - Pricing: https://ai.google.dev/gemini-api/docs/pricing (redirects to https://aistudio.google.com/docs/pricing) — checked 2026-12-13
-- Context caching: https://ai.google.dev/gemini-api/docs/caching (4,096-token minimum input floor for all Gemini 3 and Gemini 4 models) — checked 2026-12-13
+- Context caching: https://aistudio.google.com/docs/caching (4,096-token minimum input floor for all Gemini 3 and Gemini 4 models; Gemini 4 re-computes a trailing 2,050-token window on multi-turn/agent turns when follow-ups add fewer than 2,050 tokens) — checked 2026-12-13
 
 Rows:
 - `gemini-4-carbon`: input $4.00 / output $20.00; cache $0.20 (implicit only); batch $2.00 / $10.00, cache $0.10. `minCacheTokens`: 4,096.
