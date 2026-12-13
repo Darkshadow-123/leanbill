@@ -9,7 +9,7 @@
 
 ## Day 2 — 2026-12-13
 **Hours worked:** 4
-**Shipped today:** Deterministic cost engine with ordered levers (downgrade, caching, batch, routing, committed discount), savings bands, formatting helpers, engine tests, re-verified official prices, cache minimums (`minCacheTokensSource` / `minCacheTokensAssumed`), and long-context rate cards.
-**Learned:** Adding verified cache minimums silently shifted recommendations until I traced it to Google's 4,096-token floor; tightening the "what would change this" note required comparing like-for-like longer prompts with routing included and adding a materiality gate (>=5% and >=$25/month).
-**Stuck on:** DeepSeek does not publish a numeric minimum token floor and Groq publishes a 128–1,024 token range; kept both at conservative 1,024 (assumed) and added an explicit line note when assumed minimums decide an outcome.
-**Tomorrow:** Workload form with persistence and the landing page.
+**Shipped today:** Deterministic cost engine with ordered levers (downgrade, caching, batch, routing, committed discount), savings bands, formatting helpers and engine tests. Re-checked prices and added cache minimums and long-context rates. Fixed overstated spend on models that cache automatically, added Gemini 4's full-price trailing window, and stopped keeping a below-quality model without saying so. Removed a "what would change this" note that gave misleading advice. I used AI to write much of the code and checked results in the browser.
+**Learned:** Cache rules change recommendations as much as token prices do. If a model already caches automatically, "add caching" is not a new saving, and my headline was about 3x too high in one test.
+**Stuck on:** DeepSeek publishes no numeric cache minimum and Groq gives a 128–1,024 token range, so I assumed 1,024 for both and marked it as assumed.
+**Tomorrow:** Workload form with persistence, landing page, and first deploy.
