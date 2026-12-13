@@ -49,6 +49,10 @@ export interface ModelInfo {
   };
   /** Minimum prefix length in tokens before prompt caching applies. */
   minCacheTokens?: number;
+  /** Official documentation URL for `minCacheTokens`. */
+  minCacheTokensSource?: string;
+  /** True when official docs do not publish a per-model floor and a conservative assumption is used. */
+  minCacheTokensAssumed?: boolean;
   /** Higher rates for prompts exceeding `aboveInputTokens`, when the provider publishes them. */
   longContext?: LongContextCard;
   /** 'automatic' = the provider caches repeated prefixes for you; 'explicit' = you opt in. */
@@ -68,7 +72,9 @@ const GOOGLE_CACHE = "https://ai.google.dev/gemini-api/docs/caching";
 const MISTRAL = "https://docs.mistral.ai/inference/pricing";
 const MISTRAL_CACHE = "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching";
 const DEEPSEEK = "https://api-docs.deepseek.com/quick_start/pricing";
+const DEEPSEEK_CACHE = "https://api-docs.deepseek.com/guides/kv_cache";
 const GROQ = "https://console.groq.com/docs/models";
+const GROQ_CACHE = "https://console.groq.com/docs/prompt-caching";
 
 export const MODELS: ModelInfo[] = [
   // ---------------------------------------------------------------- OpenAI
@@ -77,6 +83,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10 }, // cacheWrite = 30-minute write price
     batch: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, stacksWithCache: true },
     minCacheTokens: 1024,
+    minCacheTokensSource: OPENAI_CACHE,
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 16, output: 60, cacheRead: 0.8, cacheWrite: 20 },
@@ -90,6 +97,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
     batch: { input: 1, output: 5, cacheRead: 0.05, cacheWrite: 1.25, stacksWithCache: true },
     minCacheTokens: 1024,
+    minCacheTokensSource: OPENAI_CACHE,
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 4, output: 15, cacheRead: 0.2, cacheWrite: 5 },
@@ -103,6 +111,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
     batch: { input: 0.05, output: 0.25, cacheRead: 0.005, cacheWrite: 0.0625, stacksWithCache: true },
     minCacheTokens: 1024,
+    minCacheTokensSource: OPENAI_CACHE,
     longContext: {
       aboveInputTokens: 272_000,
       list: { input: 0.2, output: 0.75, cacheRead: 0.02, cacheWrite: 0.25 },
@@ -117,6 +126,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 }, // 5m write 1.25x, read 0.025x
     batch: { input: 4, output: 20, cacheRead: 0.1, cacheWrite: 5, stacksWithCache: true },
     minCacheTokens: 512,
+    minCacheTokensSource: ANTHROPIC_CACHE,
     cacheMode: "explicit",
     pricingUrl: ANTHROPIC, tierUrl: "https://platform.claude.com/docs/en/models/fable-5-2/overview",
     note: `Generally available on Claude API; cache read is 0.025x, 512-token cache minimum (${ANTHROPIC_CACHE}).`,
@@ -126,6 +136,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }, // cacheWrite = 5-minute write (1.25x)
     batch: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5, stacksWithCache: true },
     minCacheTokens: 512,
+    minCacheTokensSource: ANTHROPIC_CACHE,
     cacheMode: "explicit",
     pricingUrl: ANTHROPIC, tierUrl: "https://platform.claude.com/docs/en/models/opus-5-5/overview",
     note: `Cache read is 0.05x base on Opus 5.5; 512-token cache minimum (${ANTHROPIC_CACHE}).`,
@@ -135,6 +146,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
     batch: { input: 1, output: 5, cacheRead: 0.05, cacheWrite: 1.25, stacksWithCache: true },
     minCacheTokens: 512,
+    minCacheTokensSource: ANTHROPIC_CACHE,
     cacheMode: "explicit",
     pricingUrl: ANTHROPIC, tierUrl: "https://www.claude.com/platform",
     note: `Cache read is 0.05x ($0.10); 512-token cache minimum (${ANTHROPIC_CACHE}).`,
@@ -144,6 +156,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
     batch: { input: 0.05, output: 0.25, cacheRead: 0.005, cacheWrite: 0.0625, stacksWithCache: true },
     minCacheTokens: 512,
+    minCacheTokensSource: ANTHROPIC_CACHE,
     longContext: {
       aboveInputTokens: 100_000,
       list: { input: 0.5, output: 2.5, cacheRead: 0.05, cacheWrite: 0.625 },
@@ -159,6 +172,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 4, output: 20, cacheRead: 0.2 },
     batch: { input: 2, output: 10, cacheRead: 0.1, stacksWithCache: true },
     minCacheTokens: 4096,
+    minCacheTokensSource: GOOGLE_CACHE,
     cacheMode: "automatic",
     pricingUrl: GOOGLE, tierUrl: GOOGLE,
     note: `Implicit caching only (4,096-token floor per ${GOOGLE_CACHE}). From 2027-01-12 cache writes cost 1.25x input.`,
@@ -168,6 +182,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 1.5, output: 7.5, cacheRead: 0.075 },
     batch: { input: 0.75, output: 3.75, cacheRead: 0.0375, stacksWithCache: true },
     minCacheTokens: 4096,
+    minCacheTokensSource: GOOGLE_CACHE,
     cacheMode: "automatic",
     pricingUrl: GOOGLE, tierUrl: GOOGLE,
     note: `Implicit caching only (4,096-token floor per ${GOOGLE_CACHE}). From 2027-01-12 cache writes cost 1.25x input.`,
@@ -177,6 +192,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 0.3, output: 2.5, cacheRead: 0.03 },
     batch: { input: 0.15, output: 1.25, cacheRead: 0.015, stacksWithCache: true },
     minCacheTokens: 4096,
+    minCacheTokensSource: GOOGLE_CACHE,
     cacheMode: "explicit",
     pricingUrl: GOOGLE, tierUrl: GOOGLE,
     note: `4,096-token cache floor (${GOOGLE_CACHE}); explicit storage fee ($1/1M tok/hr) not modelled.`,
@@ -187,6 +203,7 @@ export const MODELS: ModelInfo[] = [
     list: { input: 0.7, output: 2.1, cacheRead: 0.07 },
     batch: { input: 0.35, output: 1.05, stacksWithCache: false },
     minCacheTokens: 64,
+    minCacheTokensSource: MISTRAL_CACHE,
     pricingUrl: MISTRAL, tierUrl: MISTRAL,
     note: `64-token cache block minimum (${MISTRAL_CACHE}); 50% batch discount per docs.mistral.ai/inference/batch-processing (stacksWithCache=false conservative).`,
   },
@@ -209,6 +226,8 @@ export const MODELS: ModelInfo[] = [
     id: "deepseek-v4-pro", provider: "deepseek", name: "DeepSeek V4 Pro", cls: "flagship", baseTier: 3,
     list: { input: 1.32, output: 3.96, cacheRead: 0.044 },
     minCacheTokens: 1024,
+    minCacheTokensSource: DEEPSEEK_CACHE,
+    minCacheTokensAssumed: true,
     cacheMode: "automatic",
     pricingUrl: DEEPSEEK, tierUrl: DEEPSEEK,
     note: "PEAK-hour rates (off-peak is half). minCacheTokens=1024 assumed (kv_cache doc specifies fixed intervals without a numeric minimum).",
@@ -217,6 +236,8 @@ export const MODELS: ModelInfo[] = [
     id: "deepseek-flash", provider: "deepseek", name: "DeepSeek V4.1 Flash", cls: "small", baseTier: 3,
     list: { input: 0.3, output: 1.2, cacheRead: 0.006 },
     minCacheTokens: 1024,
+    minCacheTokensSource: DEEPSEEK_CACHE,
+    minCacheTokensAssumed: true,
     cacheMode: "automatic",
     pricingUrl: DEEPSEEK, tierUrl: DEEPSEEK,
     note: "PEAK-hour rates (off-peak is half). minCacheTokens=1024 assumed.",
@@ -227,18 +248,22 @@ export const MODELS: ModelInfo[] = [
     list: { input: 0.33, output: 0.71, cacheRead: 0.165 },
     batch: { input: 0.165, output: 0.355, stacksWithCache: false },
     minCacheTokens: 1024,
+    minCacheTokensSource: GROQ_CACHE,
+    minCacheTokensAssumed: true,
     cacheMode: "automatic",
     pricingUrl: GROQ, tierUrl: GROQ,
-    note: "Llama models are Enterprise/Contact Sales. Batch (50%) does NOT stack with cache (console.groq.com/docs/batch). minCacheTokens=1024 assumed.",
+    note: "Llama models are Enterprise/Contact Sales. Batch (50%) does NOT stack with cache (console.groq.com/docs/batch). minCacheTokens=1024 assumed (upper bound of Groq's 128-1024 range).",
   },
   {
     id: "gpt-oss-20b", provider: "groq", name: "GPT-OSS 20B (Groq)", cls: "small", baseTier: 4,
     list: { input: 0.17, output: 0.36, cacheRead: 0.085 },
     batch: { input: 0.085, output: 0.18, stacksWithCache: false },
     minCacheTokens: 1024,
+    minCacheTokensSource: GROQ_CACHE,
+    minCacheTokensAssumed: true,
     cacheMode: "automatic",
     pricingUrl: GROQ, tierUrl: GROQ,
-    note: "Batch (50%) does NOT stack with cache (console.groq.com/docs/batch). minCacheTokens=1024 assumed.",
+    note: "Batch (50%) does NOT stack with cache (console.groq.com/docs/batch). minCacheTokens=1024 assumed (upper bound of Groq's 128-1024 range).",
   },
 ];
 

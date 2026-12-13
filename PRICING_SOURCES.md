@@ -67,13 +67,13 @@ DeepSeek lists only two models, with peak and off-peak rates. I use **peak** (th
 ## Groq (open-weight models)
 Sources:
 - Models & pricing: https://console.groq.com/docs/models — checked 2026-12-13
-- Prompt caching: https://console.groq.com/docs/prompt-caching (automatic, 50% off cached input, supported on `gpt-oss-120b` and `gpt-oss-20b`) — checked 2026-12-13
+- Prompt caching: https://console.groq.com/docs/prompt-caching (automatic, 50% off cached input, supported on `gpt-oss-120b` and `gpt-oss-20b`; states minimum cacheable prompt length varies by model from 128 to 1,024 tokens) — checked 2026-12-13
 - Batch API: https://console.groq.com/docs/batch (50% discount off sync pricing; explicitly states batch discount does not stack with prompt caching) — checked 2026-12-13
 - Deprecations & changelog: https://console.groq.com/docs/deprecations and https://console.groq.com/docs/changelog — checked 2026-12-13
 
 Rows:
-- `gpt-oss-120b`: input $0.33 / output $0.71 / cache read $0.165; batch $0.165 / $0.355 (`stacksWithCache: false`). `minCacheTokens`: 1,024 (assumed; `docs/prompt-caching` does not state a minimum).
-- `gpt-oss-20b`: input $0.17 / output $0.36 / cache read $0.085; batch $0.085 / $0.18 (`stacksWithCache: false`). `minCacheTokens`: 1,024 (assumed).
+- `gpt-oss-120b`: input $0.33 / output $0.71 / cache read $0.165; batch $0.165 / $0.355 (`stacksWithCache: false`). `minCacheTokens`: 1,024 (assumed conservative upper bound of Groq's documented 128–1,024 per-model range).
+- `gpt-oss-20b`: input $0.17 / output $0.36 / cache read $0.085; batch $0.085 / $0.18 (`stacksWithCache: false`). `minCacheTokens`: 1,024 (assumed conservative upper bound of Groq's documented 128–1,024 per-model range).
 - Llama models: Groq deprecated `llama-3.1-8b-instant` and `llama-3.3-70b-versatile` for free/developer tiers on 2026-08-16 and now lists them as Enterprise / Contact Sales with no public per-token pricing (`https://console.groq.com/docs/models`). Preview model `qwen/qwen3.8-27b` ($0.80 / $4.00) is excluded from production recommendations.
 
 ## Intake LLM (application spend, not in the engine)
