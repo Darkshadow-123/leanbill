@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MODELS } from "@/lib/models";
 import { PROVIDERS } from "@/lib/types";
+import { worstCaseMicroUsd, dailyCapMicroUsd } from "@/lib/spend-cap";
 
 describe("model registry", () => {
   it("covers at least six providers, each with an official pricing URL", () => {
@@ -38,5 +39,12 @@ describe("model registry", () => {
         }
       }
     }
+  });
+});
+
+describe("spend cap", () => {
+  it("a single worst-case call costs well under a cent, and the cap stays under $5", () => {
+    expect(worstCaseMicroUsd()).toBeLessThan(10_000); // < $0.01
+    expect(dailyCapMicroUsd()).toBeLessThanOrEqual(4_500_000); // never above $4.50
   });
 });
