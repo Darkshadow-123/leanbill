@@ -83,12 +83,12 @@ export function LeadForm({ reportId, band }: { reportId: string; band: SavingsBa
               </div>
               {/* Honeypot: hidden from people and screen readers, tempting to bots. */}
               <div className="honey" aria-hidden="true">
-                <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+                <label htmlFor={`${uid}-website`}>Website<input id={`${uid}-website`} name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
               </div>
               {band === "high" && (
-                <label className="row small">
-                  <input type="checkbox" style={{ width: 20, minHeight: 20 }} checked={wantsCall} onChange={(e) => setWantsCall(e.target.checked)} />
-                  Yes, I would like a call with Meterline about committed capacity.
+                <label className="row small" htmlFor={`${uid}-call`} style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
+                  <input id={`${uid}-call`} name="wantsCall" type="checkbox" style={{ width: 20, minHeight: 20, flexShrink: 0, marginTop: 2 }} checked={wantsCall} onChange={(e) => setWantsCall(e.target.checked)} />
+                  <span>Yes, I would like a call with Meterline about committed capacity.</span>
                 </label>
               )}
               {state === "error" && <div className="notice error" role="alert">{message}</div>}
