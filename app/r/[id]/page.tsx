@@ -159,7 +159,7 @@ export default async function ReportPage({ params }: Params) {
                     {topOptions.map((o) => (
                       <tr key={o.modelId}>
                         <td>
-                          {o.name}{o.isCurrent && <span className="pill" style={{ marginLeft: 6 }}>current</span>}
+                          <span className="model-cell">{o.name}{o.isCurrent && <span className="pill">current</span>}</span>
                           <div className="small muted">{PROVIDER_LABEL[o.provider as keyof typeof PROVIDER_LABEL]}</div>
                         </td>
                         <td>{TIER_LABEL[o.tier]}</td>
