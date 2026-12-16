@@ -1,8 +1,6 @@
 /* Minimal dark system, deliberately close to the Movie Insights look:
    near-black surfaces, hairline borders, Outfit headings + DM Sans body. */
 :root {
-  --font-heading: "Outfit", system-ui, sans-serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
   --bg: #050505;
   --surface: #121212;
   --elevated: #1c1c1c;
@@ -27,11 +25,11 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-body);
+  font-family: var(--font-body), system-ui, sans-serif;
   line-height: 1.55;
   min-height: 100vh;
 }
-h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+h1, h2, h3 { font-family: var(--font-heading), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 
@@ -46,7 +44,7 @@ a { color: inherit; }
   backdrop-filter: blur(12px);
   display: flex; align-items: center; justify-content: space-between;
 }
-.brand { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.brand { font-family: var(--font-heading), system-ui, sans-serif; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
 .header-link { color: var(--text-2); font-size: 0.9rem; text-decoration: none; }
 .header-link:hover { color: #fff; }
 
@@ -108,7 +106,7 @@ input:focus, select:focus, textarea:focus { border-color: #fff; outline: none; }
 .numbers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .number { padding: 22px; }
 .number .label { color: var(--text-2); font-size: 0.9rem; }
-.number .value { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 6vw, 2.8rem); margin-top: 6px; }
+.number .value { font-family: var(--font-heading), system-ui, sans-serif; font-weight: 700; font-size: clamp(2rem, 6vw, 2.8rem); margin-top: 6px; }
 .number.savings .value { color: var(--accent); }
 
 .bars { display: flex; flex-direction: column; gap: 12px; }
