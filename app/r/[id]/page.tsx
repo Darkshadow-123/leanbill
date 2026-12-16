@@ -88,7 +88,7 @@ export default async function ReportPage({ params }: Params) {
         <div className="card number savings"><div className="label">Annual savings</div><div className="value">{money(t.annualSelfServeSavings)}</div></div>
       </section>
       <p className="small muted" style={{ marginTop: 10 }}>
-        Estimated. This assumes your quality tier holds on every request. Test on your own prompts before switching.
+        Estimated. This assumes your quality tier holds on every request. Models steady-state API traffic (not retry loops or confidence cascades); run a shadow eval on your own prompts and tool schemas before switching.
       </p>
 
       {band === "high" && (

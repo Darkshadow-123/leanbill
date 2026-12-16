@@ -131,7 +131,7 @@ export function Calculator() {
         <div>
           <h2 id="describe-h" style={{ fontSize: "1.2rem" }}>Describe your workload</h2>
           <p className="muted small" style={{ marginTop: 4 }}>
-            Plain English is fine. We turn it into the form below, and you check it before anything is calculated.
+            Plain English is fine. We turn it into the form below, and you check it before anything is calculated. Up to 8 workloads per report—if you run more endpoints, group minor ones by model and task or paste your top spend drivers here.
           </p>
         </div>
         <label className="field" htmlFor="description">
