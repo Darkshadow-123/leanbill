@@ -14,8 +14,8 @@ const BRIEF_EXAMPLE =
 let counter = 0;
 const newKey = () => `l${Date.now().toString(36)}${counter++}`;
 
-const blankLine = (): LineState => ({
-  key: newKey(),
+const blankLine = (key = newKey()): LineState => ({
+  key,
   label: "My workload",
   modelId: "gpt-6.2-sol",
   requestsPerMonth: 50_000,
@@ -34,7 +34,7 @@ type Notice = { kind: "error" | "warn" | "ok"; text: string } | null;
 
 export function Calculator() {
   const router = useRouter();
-  const [lines, setLines] = useState<LineState[]>(() => [blankLine()]);
+  const [lines, setLines] = useState<LineState[]>(() => [blankLine("initial")]);
   const [description, setDescription] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);

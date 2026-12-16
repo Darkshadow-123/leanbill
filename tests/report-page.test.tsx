@@ -115,4 +115,51 @@ describe("results page", () => {
         const html = await render(lines);
         expect(html).not.toMatch(/value="[^"]*@/);
       });
+
+      it("renders valid PNG share cards across high, efficient, low, and missing reports", async () => {
+        const { default: ogImage, contentType } = await import("@/app/r/[id]/opengraph-image");
+        expect(contentType).toBe("image/png");
+
+        const samples: Array<{ id: string; lines: WorkloadLine[] }> = [
+          { id: "abcdefghij", lines: [line({ requestsPerMonth: 2_000_000 })] },
+          {
+            id: "abcdefghij",
+            lines: [
+              line({
+                modelId: "claude-opus-5-5",
+                task: "agentic",
+                quality: "frontier",
+                requestsPerMonth: 1_000_000,
+                inputTokens: 2_000,
+                outputTokens: 500,
+                prefixShare: 0,
+              }),
+            ],
+          },
+          {
+            id: "abcdefghij",
+            lines: [
+              line({
+                modelId: "ministral-3-3b",
+                task: "extraction",
+                quality: "cheapest",
+                requestsPerMonth: 500,
+                inputTokens: 200,
+                outputTokens: 20,
+                prefixShare: 0,
+              }),
+            ],
+          },
+          { id: "missing000", lines: [line({})] },
+        ];
+
+        for (const s of samples) {
+          current = { lines: s.lines };
+          const res = await ogImage({ params: Promise.resolve({ id: s.id }) });
+          expect(res.headers.get("content-type")).toBe("image/png");
+          const bytes = Buffer.from(await res.arrayBuffer());
+          expect(bytes.subarray(0, 4).toString("hex")).toBe("89504e47");
+          expect(bytes.length).toBeGreaterThan(10_000);
+        }
+      });
     });
