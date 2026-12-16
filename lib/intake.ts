@@ -42,8 +42,8 @@ FIELDS
 - outputTokens: average output tokens per request. Same rule.
 - task: one of ${TASK_TYPES.join(", ")}.
 - quality: one of ${QUALITY_REQS.join(", ")}. Use good_enough unless they say quality is critical (frontier) or that cost is all that matters (cheapest). If unstated, add to "inferred".
-- prefixShare: 0 to 1. Share of input that is the same every request (system prompt, shared context). "long system prompt" suggests 0.6. If unstated, use 0 and add to "inferred".
-- batchShare: 0 to 1. Share of requests that could wait up to 24 hours. Nightly or offline jobs are 1. Interactive traffic is 0. If unstated, infer and add to "inferred".
+- prefixShare: 0 to 1. Share of input that is the same every request (system prompt, shared context). "long system prompt" suggests 0.6. Unstated prefixShare is 0 unless the text mentions a long or shared system prompt; if unstated, add to "inferred".
+- batchShare: 0 to 1. Share of requests that could wait up to 24 hours. batchShare is 1 ONLY when the text says nightly, overnight, offline, async or batch; otherwise 0. If unstated, add to "inferred".
 - inferred: array of the field names above that you ESTIMATED rather than read directly from the text. Be honest: anything not stated belongs here.
 
 MODEL IDS
@@ -90,6 +90,8 @@ function extractJson(raw: string): string {
   return start >= 0 && end > start ? body.slice(start, end + 1) : body;
 }
 
+const ALWAYS_INFERRED = ["inputTokens", "outputTokens", "prefixShare", "batchShare"] as const;
+
 /**
  * Turn raw model text into validated lines. Good lines are kept even if a sibling is bad;
  * if NOTHING valid survives we return a failure and the UI falls back to the manual form.
@@ -116,6 +118,7 @@ export function parseIntakeOutput(raw: string): IntakeOutcome {
     }
     const line = parsed.data;
     const inferred = new Set(line.inferred.filter((f) => f !== "label"));
+    for (const field of ALWAYS_INFERRED) inferred.add(field);
     let modelId = line.modelId;
     if (!getModel(modelId)) {
       warnings.push(`"${line.modelId}" is not a model we price, so we used ${DEFAULT_MODEL_ID}. Please pick your real model.`);

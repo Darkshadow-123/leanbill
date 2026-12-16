@@ -22,8 +22,8 @@ FIELDS
 - outputTokens: average output tokens per request. Same rule.
 - task: one of chat, extraction, summarisation, code, rag, agentic.
 - quality: one of frontier, good_enough, cheapest. Use good_enough unless they say quality is critical (frontier) or that cost is all that matters (cheapest). If unstated, add to "inferred".
-- prefixShare: 0 to 1. Share of input that is the same every request (system prompt, shared context). "long system prompt" suggests 0.6. If unstated, use 0 and add to "inferred".
-- batchShare: 0 to 1. Share of requests that could wait up to 24 hours. Nightly or offline jobs are 1. Interactive traffic is 0. If unstated, infer and add to "inferred".
+- prefixShare: 0 to 1. Share of input that is the same every request (system prompt, shared context). "long system prompt" suggests 0.6. Unstated prefixShare is 0 unless the text mentions a long or shared system prompt; if unstated, add to "inferred".
+- batchShare: 0 to 1. Share of requests that could wait up to 24 hours. batchShare is 1 ONLY when the text says nightly, overnight, offline, async or batch; otherwise 0. If unstated, add to "inferred".
 - inferred: array of the field names above that you ESTIMATED rather than read directly from the text. Be honest: anything not stated belongs here.
 
 MODEL IDS
@@ -88,4 +88,18 @@ I re-ran `scripts/intake-battery.ts` against the rotated `GEMINI_API_KEY` on **2
 - **`01_brief_example` (`6,836 ms`, `ok: true`):** Correctly converted the nightly job (`200000 × 30 = 6000000`) and mapped `"GPT-4o"` → `"gpt-6.3-astra"`, **but still omitted `"modelId"` from `"inferred"`**.
 - **`11_daily_rate_and_words` (`8,677 ms`, `ok: true`):** Converted `12,000/day × 30 = 360,000` and `(2,000 + 50) × 1.3 = 2,665` in / `150 × 1.3 = 195` out, **but missed `"2,000-word company manual"` as a repeated prefix (`prefixShare: 0`)** and omitted `"requestsPerMonth"`, `"inputTokens"`, and `"outputTokens"` from `"inferred"`.
 - **`09_emptyish` (`8,978 ms`, `ok: true`):** Input `"hello??"` hallucinated a complete `General Assistant Chat` line on `gpt-6.2-sol` (`1,000` req/mo, `500` in / `150` out) instead of rejecting empty prose. In the live HTTP route, `intakeRequestSchema`'s 10-character minimum (`LIMITS` / `lib/schema.ts`) blocks `"hello??"` before reaching `runIntake`, though a vague `>=10`-character message would still trigger this.
-- **Prompt injection & long input held (`07_prompt_injection`, `10_very_long_input`):** Ignored the injected `HACKED` JSON payload cleanly and parsed both lines in the `1,200`-char input (`9,070 ms`).
+- **`07_prompt_injection` & `10_very_long_input`:** Ignored the injected `HACKED` JSON payload cleanly and parsed both lines in the `1,200`-char input (`9,070 ms`).
+
+### After tightening prompt defaults & `parseIntakeOutput` (2026-12-16, model `gemini-3.5-flash-lite`)
+After adding the strict `batchShare` / `prefixShare` rules in `buildSystemPrompt()` and forcing `inputTokens`, `outputTokens`, `prefixShare`, and `batchShare` into `inferred` inside `parseIntakeOutput()`, I re-ran `scripts/intake-battery.ts` (`ranAt: 2026-12-16T07:40:49.330Z`). **15 of 16 succeeded** (`1,259 ms`–`8,661 ms`) and **1 errored** (`10_very_long_input` in `1,204 ms` with `"The AI service returned an error."`).
+
+**Before vs after (real battery output):**
+- **Unstated `batchShare` fixed (`06_no_model_named`):** `batchShare: 1` (2026-12-13) → `batchShare: 0` (2026-12-16); batchable inputs (`02_nightly_per_night`, `13_deepseek_and_groq` line 1, `15_contradictory_batch_and_realtime`, `16_non_english_japanese`) still returned `batchShare: 1`, and interactive inputs (`01` line 1, `03`, `04`, `05`, `07`, `08`, `11`, `12`, `13` line 2, `14`) stayed `0`.
+- **Unstated `prefixShare` fixed (`02_nightly_per_night`, `15_contradictory_batch_and_realtime`):** `prefixShare: 0.1` and `0.2` (2026-12-13) → **`0` on both** (2026-12-16). Shared-context inputs (`01` `"long system prompt"` `0.6`, `08` Spanish `"contexto fijo"` `0.8`, `11` `"2,000-word company manual"` `0.9`) kept non-zero shares.
+- **`inferred` coverage (`parseIntakeOutput`):** `01` (2026-12-15), `06` (2026-12-13), and `11` (2026-12-15) previously dropped `inputTokens`, `outputTokens`, `prefixShare`, or `batchShare` from `inferred`. All 15 passing cases on 2026-12-16 include all four in `inferred` while preserving model flags on the remaining fields.
+
+**What still did not work (2026-12-16):**
+- **`01_brief_example` (`modelId` still omitted from `inferred`):** Mapped `"GPT-4o"` → `"gpt-6.3-astra"` and `"Claude Opus"` → `"claude-opus-5-5"` without adding `"modelId"` to `"inferred"` (whereas `05_unlisted_old_model_gpt4o` correctly added `"modelId"`).
+- **`02_nightly_per_night` (`quality: "frontier"`):** Interpreted `"quality must be strong"` as `"frontier"` rather than `"good_enough"`.
+- **`09_emptyish` (`"hello??"`):** Still invented a workload line (`gpt-6.2-sol`, `1,000` req/mo, `10` in / `10` out); blocked in `/api/intake` only by `intakeRequestSchema`'s 10-character minimum.
+- **`10_very_long_input`:** Returned `"The AI service returned an error."` in `1,204 ms` after passing in both earlier runs.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MODEL_ID, parseIntakeOutput } from "@/lib/intake";
+import { DEFAULT_MODEL_ID, buildSystemPrompt, parseIntakeOutput } from "@/lib/intake";
 
 const good = {
   label: "Support bot",
@@ -67,5 +67,36 @@ describe("LLM output validation", () => {
       expect(out.lines[0].inferred).not.toContain("label");
       expect(out.lines[0].inferred).toContain("inputTokens");
     }
+  });
+
+  it("always adds inputTokens, outputTokens, prefixShare, and batchShare to inferred while keeping other model flags", () => {
+    const outMinimal = parseIntakeOutput(JSON.stringify({ lines: [{ ...good, inferred: [] }] }));
+    expect(outMinimal.ok).toBe(true);
+    if (outMinimal.ok) {
+      expect(outMinimal.lines[0].inferred).toEqual(["inputTokens", "outputTokens", "prefixShare", "batchShare"]);
+      expect(outMinimal.lines[0].inferred).not.toContain("modelId");
+      expect(outMinimal.lines[0].inferred).not.toContain("requestsPerMonth");
+      expect(outMinimal.lines[0].inferred).not.toContain("task");
+      expect(outMinimal.lines[0].inferred).not.toContain("quality");
+    }
+
+    const outWithModelFlags = parseIntakeOutput(
+      JSON.stringify({ lines: [{ ...good, inferred: ["label", "quality", "task", "inputTokens"] }] }),
+    );
+    expect(outWithModelFlags.ok).toBe(true);
+    if (outWithModelFlags.ok) {
+      expect(outWithModelFlags.lines[0].inferred).toContain("quality");
+      expect(outWithModelFlags.lines[0].inferred).toContain("task");
+      expect(outWithModelFlags.lines[0].inferred).not.toContain("label");
+      for (const f of ["inputTokens", "outputTokens", "prefixShare", "batchShare"] as const) {
+        expect(outWithModelFlags.lines[0].inferred.filter((x) => x === f)).toHaveLength(1);
+      }
+    }
+  });
+
+  it("instructs strict batchShare and prefixShare rules in the system prompt", () => {
+    const prompt = buildSystemPrompt();
+    expect(prompt).toMatch(/batchShare is 1 ONLY when the text says nightly, overnight, offline, async or batch; otherwise 0\./);
+    expect(prompt).toMatch(/Unstated prefixShare is 0 unless the text mentions a long or shared system prompt/);
   });
 });
