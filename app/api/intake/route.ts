@@ -4,6 +4,7 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { intakeRequestSchema } from "@/lib/schema";
 
 export const runtime = "nodejs";
+export const maxDuration = 25;
 
 /**
  * POST /api/intake  { description }

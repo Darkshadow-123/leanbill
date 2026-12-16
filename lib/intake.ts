@@ -19,7 +19,7 @@ import {
  */
 
 export const DEFAULT_MODEL_ID = "gpt-6.2-sol";
-const TIMEOUT_MS = 9000;
+const TIMEOUT_MS = 15000;
 
 export type IntakeOutcome =
   | { ok: true; lines: IntakeLine[]; warnings: string[] }
