@@ -66,5 +66,6 @@ Today a report is one engine call (microseconds) and one insert, so 10k/day (~0.
 ## Known limits
 - Prices are a snapshot in code; they will go stale (see `PRICING_SOURCES.md`).
 - Tiers are judgment calls (see `MODEL_TIERS.md`); routing shares are assumptions.
+- The model catalogue covers text-LLM APIs and steady-state request counts: it does not price specialized OCR/vision models (`GLM-OCR`, self-hosted `GLiNER`), confidence-based fallback cascades, or retry multipliers (`40×` timeout loops).
 - "Spend today" already credits automatic caching on OpenAI GPT-6, Gemini 4, DeepSeek, and Groq (when prefix length meets the minimum), assuming the shared prefix achieves 90% cache hits in production; explicit-caching providers start from list price.
 - Live integrations with Gemini (`scripts/intake-battery.ts`, `/api/intake`), Neon Postgres (`npm run db:migrate`, `/api/report`, `/r/[id]`, `/api/lead`), Upstash Redis spend reservation, and Resend email delivery have been exercised with real credentials; explicit cap-exhaustion (`LLM_DAILY_CAP_USD=0.01`) and `429` burst rate-limit threshold tests remain in the manual verification checklist (`README.md`).
