@@ -6,9 +6,8 @@ import { getRedis } from "./redis";
  * Goal: no visitor (or crowd of visitors) can make us spend more than the cap per UTC day.
  *
  * How: before every LLM call we RESERVE its worst-case cost in Redis with one
- * atomic Lua script (check + increment in a single step, same idea as Ledger's
- * check-and-increment). If the reservation would cross the cap we refuse and the
- * UI falls back to the manual form. After the call we RECONCILE: release the
+ * atomic Lua script (check + increment in a single step). If the reservation would
+ * cross the cap we refuse and the UI falls back to the manual form. After the call we RECONCILE: release the
  * unused part of the reservation using the real token usage.
  *
  * Costs are tracked in integer micro-dollars so Redis never does float maths.
