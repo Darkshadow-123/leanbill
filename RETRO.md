@@ -24,7 +24,7 @@ Three inputs broke early versions. `01_brief_example` mapped "GPT-4o" to `gpt-6.
 The fixes sit outside the model as well as in the prompt. A 10-character minimum stops `"hello??"` before any call, and Zod rejects bad enums and ranges. On 2026-12-16 (`379d9be`), I updated `parseIntakeOutput` so `inputTokens`, `outputTokens`, `prefixShare`, and `batchShare` are always flagged `inferred`, and tightened `buildSystemPrompt()` so `batchShare` is 1 only for explicit `nightly`/`overnight`/`offline`/`async`/`batch` text and unstated `prefixShare` defaults to 0. After that change, 15 of 16 battery cases succeeded (1.3 to 8.7 seconds); since one earlier run had timed out at the 9-second cap, commit `48f9b5a` raised `TIMEOUT_MS` to 15,000 ms and `maxDuration` to 25 s.
 
 ## 4. How I used AI coding tools
-I used Antigravity in VS Code / IDE (running Gemini models) for code generation, refactoring, tests, and browser verification, alongside AI chat for reviewing outputs and challenging assumptions.
+I used Antigravity IDE (running Gemini models) as the coding agent for code generation, refactoring, tests, and browser verification, alongside Claude in chat for reviewing outputs and challenging assumptions.
 
 I used the coding agent to write most of the first draft from detailed written prompts, including the engine, the API routes and the tests. I used chat to review outputs and to challenge assumptions. I verified prices myself against official provider pages and re-checked them after Day 1, because a previous review had only confirmed some of them.
 
