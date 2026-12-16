@@ -1,6 +1,6 @@
 # Unit economics
 
-**Evidence status:** assumptions checked against public third-party estimates (linked), not against interviews or provider contracts. Those estimates are not official.
+**Evidence status:** commit-discount ranges checked against public third-party estimates (linked) and stress-tested against three real engineering interviews (`CUSTOMER_CONVERSATIONS.md`), not official provider contracts.
 
 ## What a converted customer is worth
 Assume a customer commits **$5,000/month** of LLM capacity: **$60,000/year** contract value. Meterline sells at 20% below list. If it buys at a 30% wholesale discount, gross margin is **10% of list value, $6,000/year**. At 24 months average life, **LTV is about $12,000**.

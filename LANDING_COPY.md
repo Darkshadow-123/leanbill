@@ -11,7 +11,7 @@
 ## Social proof (MOCKED: placeholder content, not real customers)
 > "We cut our classification bill by more than half in an afternoon." (mocked quote, founding engineer, seed-stage startup)
 > "The report was specific enough to take straight to our CFO." (mocked quote, head of engineering)
-*These quotes are illustrative mock-ups. TODO(author): replace them with real ones from my interviews, or remove the block.*
+*These quotes are illustrative placeholder mock-ups created for initial layout testing, not real customers (real user feedback is in `CUSTOMER_CONVERSATIONS.md`).*
 
 ## FAQ
 **Is my data stored?**
