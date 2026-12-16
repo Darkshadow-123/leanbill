@@ -126,32 +126,45 @@ export function Calculator() {
   const tooLong = description.length > LIMITS.maxDescriptionChars;
 
   return (
-    <div className="stack">
-      <section className="card stack" aria-labelledby="describe-h">
-        <div>
-          <h2 id="describe-h" style={{ fontSize: "1.2rem" }}>Describe your workload</h2>
-          <p className="muted small" style={{ marginTop: 4 }}>
-            Plain English is fine. We turn it into the form below, and you check it before anything is calculated. Up to 8 workloads per report—if you run more endpoints, group minor ones by model and task or paste your top spend drivers here.
-          </p>
+    <div className="stack" style={{ gap: 28 }}>
+      <section className="card intake-card" aria-labelledby="describe-h">
+        <div className="intake-head">
+          <div>
+            <p className="kicker">Step 1 · Plain-English helper (optional)</p>
+            <h2 id="describe-h" className="intake-title">Describe your workload</h2>
+            <p className="step-sub">
+              Write what you run in plain English—we fill in the form below so you can check or adjust every number before calculating.
+            </p>
+          </div>
         </div>
-        <label className="field" htmlFor="description">
-          <span className="small muted">What do you run on LLM APIs?</span>
+
+        <div className="textarea-wrap">
+          <div className="textarea-bar">
+            <label className="textarea-label" htmlFor="description">What do you run on LLM APIs?</label>
+            <button type="button" className="btn ghost small" onClick={() => setDescription(BRIEF_EXAMPLE)}>
+              Use an example
+            </button>
+          </div>
           <textarea
             id="description"
+            className="intake-input"
             value={description}
             maxLength={LIMITS.maxDescriptionChars + 200}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={BRIEF_EXAMPLE}
           />
-        </label>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <div className="row">
+        </div>
+
+        <div className="intake-foot">
+          <div className="row" style={{ gap: 14 }}>
             <button type="button" className="btn" onClick={runIntake} disabled={busy !== null || description.trim().length < 10 || tooLong}>
               {busy === "intake" ? "Reading..." : "Fill the form for me"}
             </button>
-            <button type="button" className="btn ghost small" onClick={() => setDescription(BRIEF_EXAMPLE)}>Use an example</button>
+            {description.trim().length < 10 && (
+              <span className="small muted">Enter 10+ characters, or try the example.</span>
+            )}
           </div>
-          <span className={`small ${tooLong ? "" : "muted"}`} style={tooLong ? { color: "var(--error)" } : undefined} aria-live="polite">
+          <span className={`small ${tooLong ? "" : "muted"}`} style={{ fontVariantNumeric: "tabular-nums", ...(tooLong ? { color: "var(--error)" } : {}) }} aria-live="polite">
             {description.length} / {LIMITS.maxDescriptionChars}
           </span>
         </div>
@@ -163,7 +176,19 @@ export function Calculator() {
         </div>
       )}
 
-      <div ref={formRef} className="stack" aria-label="Workload form">
+      <div ref={formRef} className="stack" style={{ gap: 20 }} aria-label="Workload form">
+        <div className="workloads-bar">
+          <div>
+            <p className="kicker">Step 2 · Review &amp; edit</p>
+            <h2 className="intake-title">Your workloads</h2>
+            <p className="step-sub">
+              Adjust models, tokens, or batch shares below—group minor endpoints if you run more than 8.
+            </p>
+          </div>
+          <span className="pill" style={{ fontVariantNumeric: "tabular-nums" }}>
+            {lines.length} of {LIMITS.maxLines} max
+          </span>
+        </div>
         {lines.map((line, i) => (
           <LineEditor
             key={line.key}

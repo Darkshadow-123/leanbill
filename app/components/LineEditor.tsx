@@ -32,9 +32,9 @@ interface Props {
 function Field({ id, label, estimated, children }: { id: string; label: string; estimated: boolean; children: React.ReactNode }) {
   return (
     <label className="field" htmlFor={id}>
-      <span>
+      <span className="field-head">
         {label}
-        {estimated && <span className="badge" title="The AI estimated this value. Check it.">estimated</span>}
+        {estimated && <>{" "}<span className="badge" title="The AI estimated this value. Check it.">estimated</span></>}
       </span>
       {children}
     </label>
@@ -48,11 +48,23 @@ export function LineEditor({ line, index, canRemove, onChange, onRemove }: Props
   const est = (f: keyof WorkloadLine) => line.inferred.includes(f);
   const model = getModel(line.modelId);
 
-  return (
-    <fieldset className="card stack" style={{ border: "1px solid var(--border)" }}>
-      <legend className="small muted" style={{ padding: "0 6px" }}>Workload {index + 1}</legend>
+  const heading = line.label.trim() || `Workload ${index + 1}`;
+  const tierLabel = model ? `${TIER_LABEL[tierFor(model, line.task)]} tier` : null;
 
-      <div className="grid">
+  return (
+    <section className="card workload-card" aria-labelledby={id("heading")}>
+      <div className="workload-head">
+        <div>
+          <p className="kicker">Workload {index + 1}</p>
+          <h3 id={id("heading")} className="workload-title">{heading}</h3>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          {tierLabel && <span className="pill">{tierLabel}</span>}
+          {canRemove && <button type="button" className="btn ghost small" onClick={onRemove} aria-label={`Remove workload ${index + 1}`}>Remove</button>}
+        </div>
+      </div>
+
+      <div className="grid grid-4">
         <Field id={id("label")} label={WORKLOAD_FIELD_LABELS.label} estimated={false}>
           <input id={id("label")} value={line.label} maxLength={60} onChange={(e) => onChange({ label: e.target.value }, "label")} />
         </Field>
@@ -79,30 +91,33 @@ export function LineEditor({ line, index, canRemove, onChange, onRemove }: Props
         </Field>
       </div>
 
-      <div className="grid">
-        <Field id={id("req")} label={WORKLOAD_FIELD_LABELS.requestsPerMonth} estimated={est("requestsPerMonth")}>
-          <input id={id("req")} type="number" inputMode="numeric" min={1} value={line.requestsPerMonth || ""} onChange={(e) => onChange({ requestsPerMonth: num(e.target.value) }, "requestsPerMonth")} />
-        </Field>
-        <Field id={id("in")} label={WORKLOAD_FIELD_LABELS.inputTokens} estimated={est("inputTokens")}>
-          <input id={id("in")} type="number" inputMode="numeric" min={1} value={line.inputTokens || ""} onChange={(e) => onChange({ inputTokens: num(e.target.value) }, "inputTokens")} />
-        </Field>
-        <Field id={id("out")} label={WORKLOAD_FIELD_LABELS.outputTokens} estimated={est("outputTokens")}>
-          <input id={id("out")} type="number" inputMode="numeric" min={0} value={line.outputTokens || ""} onChange={(e) => onChange({ outputTokens: num(e.target.value) }, "outputTokens")} />
-        </Field>
-        <Field id={id("prefix")} label={WORKLOAD_FIELD_LABELS.prefixShare} estimated={est("prefixShare")}>
-          <input id={id("prefix")} type="number" inputMode="numeric" min={0} max={100} value={Math.round(line.prefixShare * 100)} onChange={(e) => onChange({ prefixShare: Math.min(1, Math.max(0, num(e.target.value) / 100)) }, "prefixShare")} />
-        </Field>
-        <Field id={id("batch")} label={WORKLOAD_FIELD_LABELS.batchShare} estimated={est("batchShare")}>
-          <input id={id("batch")} type="number" inputMode="numeric" min={0} max={100} value={Math.round(line.batchShare * 100)} onChange={(e) => onChange({ batchShare: Math.min(1, Math.max(0, num(e.target.value) / 100)) }, "batchShare")} />
-        </Field>
+      <div className="workload-metrics">
+        <div className="grid grid-5">
+          <Field id={id("req")} label={WORKLOAD_FIELD_LABELS.requestsPerMonth} estimated={est("requestsPerMonth")}>
+            <input id={id("req")} type="number" inputMode="numeric" min={1} value={line.requestsPerMonth || ""} onChange={(e) => onChange({ requestsPerMonth: num(e.target.value) }, "requestsPerMonth")} />
+          </Field>
+          <Field id={id("in")} label={WORKLOAD_FIELD_LABELS.inputTokens} estimated={est("inputTokens")}>
+            <input id={id("in")} type="number" inputMode="numeric" min={1} value={line.inputTokens || ""} onChange={(e) => onChange({ inputTokens: num(e.target.value) }, "inputTokens")} />
+          </Field>
+          <Field id={id("out")} label={WORKLOAD_FIELD_LABELS.outputTokens} estimated={est("outputTokens")}>
+            <input id={id("out")} type="number" inputMode="numeric" min={0} value={line.outputTokens || ""} onChange={(e) => onChange({ outputTokens: num(e.target.value) }, "outputTokens")} />
+          </Field>
+          <Field id={id("prefix")} label={WORKLOAD_FIELD_LABELS.prefixShare} estimated={est("prefixShare")}>
+            <input id={id("prefix")} type="number" inputMode="numeric" min={0} max={100} value={Math.round(line.prefixShare * 100)} onChange={(e) => onChange({ prefixShare: Math.min(1, Math.max(0, num(e.target.value) / 100)) }, "prefixShare")} />
+          </Field>
+          <Field id={id("batch")} label={WORKLOAD_FIELD_LABELS.batchShare} estimated={est("batchShare")}>
+            <input id={id("batch")} type="number" inputMode="numeric" min={0} max={100} value={Math.round(line.batchShare * 100)} onChange={(e) => onChange({ batchShare: Math.min(1, Math.max(0, num(e.target.value) / 100)) }, "batchShare")} />
+          </Field>
+        </div>
       </div>
 
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <span className="small muted">
-          {model ? `${model.name} is ${TIER_LABEL[tierFor(model, line.task)]} tier for this task.` : ""}
-        </span>
-        {canRemove && <button type="button" className="btn ghost small" onClick={onRemove} aria-label={`Remove workload ${index + 1}`}>Remove</button>}
-      </div>
-    </fieldset>
+      {model && (
+        <div className="workload-foot">
+          <span className="small muted">
+            {model.name} is placed in {TIER_LABEL[tierFor(model, line.task)]} tier for {TASK_LABEL[line.task].toLowerCase()}.
+          </span>
+        </div>
+      )}
+    </section>
   );
 }

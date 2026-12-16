@@ -127,7 +127,7 @@ export default async function ReportPage({ params }: Params) {
           const qualityKey = report.workload?.lines?.[i]?.quality;
 
           return (
-            <article className="card" key={i} aria-label={l.label}>
+            <article className="card line-card" key={i} aria-label={l.label}>
               <div className="line-head">
                 <h3>{l.label}</h3>
                 <span className="pill">
@@ -135,7 +135,7 @@ export default async function ReportPage({ params }: Params) {
                 </span>
               </div>
               {report.workload?.lines?.[i] && (
-                <p className="small muted">
+                <p className="small muted line-volume">
                   {report.workload.lines[i].requestsPerMonth.toLocaleString("en-US")} requests/month ·{" "}
                   {report.workload.lines[i].inputTokens.toLocaleString("en-US")} input /{" "}
                   {report.workload.lines[i].outputTokens.toLocaleString("en-US")} output tokens
@@ -163,18 +163,21 @@ export default async function ReportPage({ params }: Params) {
               <p className="muted">{l.reason}</p>
               {notes.map((n) => <p className="small muted" key={n} style={{ marginTop: 6 }}>{n}</p>)}
 
-              <div className="table-scroll" style={{ marginTop: 14 }}>
+              <div className="table-scroll" style={{ marginTop: 18 }}>
                 <table>
-                  <caption className="small muted" style={{ textAlign: "left", paddingBottom: 6 }}>Top options for this workload</caption>
-                  <thead><tr><th>Model</th><th>Tier</th><th className="num">Monthly (before routing)</th><th>Trade-off</th></tr></thead>
+                  <caption className="small muted" style={{ textAlign: "left", paddingBottom: 8 }}>Top options for this workload</caption>
+                  <thead><tr><th className="col-model">Model</th><th>Tier</th><th className="num col-cost">Monthly (before routing)</th><th>Trade-off</th></tr></thead>
                   <tbody>
                     {topOptions.map((o) => (
                       <tr key={o.modelId}>
-                        <td>
-                          <span className="model-cell">{o.name}{o.isCurrent && <span className="pill">current</span>}</span>
-                          <div className="small muted">{PROVIDER_LABEL[o.provider as keyof typeof PROVIDER_LABEL]}</div>
+                        <td className="col-model">
+                          <div className="model-name">{o.name}</div>
+                          <div className="small muted model-meta">
+                            <span>{PROVIDER_LABEL[o.provider as keyof typeof PROVIDER_LABEL]}</span>
+                            {o.isCurrent && <span className="pill current">current</span>}
+                          </div>
                         </td>
-                        <td>{TIER_LABEL[o.tier]}</td>
+                        <td className="col-tier">{TIER_LABEL[o.tier]}</td>
                         <td className="num">{money(o.monthlyCost)}</td>
                         <td className="muted">{o.tradeoff}</td>
                       </tr>
