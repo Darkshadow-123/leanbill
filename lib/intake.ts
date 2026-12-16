@@ -37,10 +37,10 @@ Return one object per distinct workload (e.g. a chat bot and a nightly batch job
 FIELDS
 - label: short name of the workload (max 60 chars).
 - modelId: the model they CURRENTLY use. It MUST be one of the ids listed below. If they name an older or unlisted model (e.g. "GPT-4", "GPT-4o", "Claude 3"), pick the listed model from the same provider whose class best matches (flagship for "GPT-4-class") and add "modelId" to "inferred". If no model is mentioned, use ${DEFAULT_MODEL_ID} and add "modelId" to "inferred".
-- requestsPerMonth: integer. "40k chats a month" = 40000. "nightly job that tags 200k tickets" = 200000 requests per night x 30 = 6000000 per month. Always convert to PER MONTH.
+- requestsPerMonth: integer. "40k chats a month" = 40000. "nightly job that tags 200k tickets" = 200000 requests per night x 30 = 6000000 per month (and add "requestsPerMonth" to "inferred"). Always convert to PER MONTH, and add "requestsPerMonth" to "inferred" whenever converting a daily, nightly, or weekly volume rather than reading an explicit monthly total.
 - inputTokens: average input tokens per request. If not stated, estimate from the task (1 word ~ 1.3 tokens) and add to "inferred".
 - outputTokens: average output tokens per request. Same rule.
-- task: one of ${TASK_TYPES.join(", ")}.
+- task: one of ${TASK_TYPES.join(", ")}. Use agentic for multi-step agents, tool loops, or coding agents with multi-turn sessions; use code for single-turn code generation.
 - quality: one of ${QUALITY_REQS.join(", ")}. Use good_enough unless they say quality is critical (frontier) or that cost is all that matters (cheapest). If unstated, add to "inferred".
 - prefixShare: 0 to 1. Share of input that is the same every request (system prompt, shared context). "long system prompt" suggests 0.6. Unstated prefixShare is 0 unless the text mentions a long or shared system prompt; if unstated, add to "inferred".
 - batchShare: 0 to 1. Share of requests that could wait up to 24 hours. batchShare is 1 ONLY when the text says nightly, overnight, offline, async or batch; otherwise 0. If unstated, add to "inferred".

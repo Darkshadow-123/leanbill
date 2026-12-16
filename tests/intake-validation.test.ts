@@ -94,9 +94,11 @@ describe("LLM output validation", () => {
     }
   });
 
-  it("instructs strict batchShare and prefixShare rules in the system prompt", () => {
+  it("instructs strict batchShare, prefixShare, requestsPerMonth inference, and agentic task rules in the system prompt", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toMatch(/batchShare is 1 ONLY when the text says nightly, overnight, offline, async or batch; otherwise 0\./);
     expect(prompt).toMatch(/Unstated prefixShare is 0 unless the text mentions a long or shared system prompt/);
+    expect(prompt).toMatch(/add "requestsPerMonth" to "inferred" whenever converting a daily, nightly, or weekly volume/);
+    expect(prompt).toMatch(/Use agentic for multi-step agents, tool loops, or coding agents/);
   });
 });
