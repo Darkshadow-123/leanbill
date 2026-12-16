@@ -21,8 +21,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const report = await getReport(id).catch(() => null);
   if (!report) return { title: "Report not found" };
   const t = report.result.totals;
-  const title = `Could save ${money(t.annualTotalSavings)}/year on LLM costs`;
-  const description = `From ${money(t.current)} to ${money(t.withMeterline)} a month. See the line-by-line breakdown.`;
+  const band = savingsBand(t);
+  const efficient = isSelfServeEfficient(t);
+  const headlineAmount = efficient ? t.annualTotalSavings : t.annualSelfServeSavings;
+  const targetMonthly = efficient ? t.withMeterline : t.selfServe;
+  const title =
+    band === "low"
+      ? "Your LLM setup is already lean"
+      : efficient
+        ? `Could save ${money(headlineAmount)}/year on LLM costs`
+        : `You could save ${money(headlineAmount)} a year`;
+  const description =
+    band === "low"
+      ? "There is very little to save at this volume. See the line-by-line breakdown."
+      : `From ${money(t.current)} to ${money(targetMonthly)} a month. See the line-by-line breakdown.`;
   return {
     title,
     description,
@@ -83,7 +95,7 @@ export default async function ReportPage({ params }: Params) {
         <section className="card cta-high stack" style={{ marginTop: 20 }} aria-labelledby="cta-h">
           <h2 id="cta-h">Capture another {money(t.byLever.committed)} a month with Meterline</h2>
           <p className="muted">
-            Meterline&apos;s committed capacity is an assumed flat 20% off list price and would save{" "}
+            Meterline (a fictional company for this project) offers committed capacity at an assumed flat 20% off list price and would save{" "}
             {money(t.byLever.committed)}/month ({money(t.byLever.committed * 12)}/year) on the self-serve spend shown,
             taking you from {money(t.selfServe)} to {money(t.withMeterline)} a month ({money(t.annualTotalSavings)} a year in total).
           </p>

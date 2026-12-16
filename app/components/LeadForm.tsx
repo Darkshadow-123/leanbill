@@ -18,7 +18,7 @@ export function LeadForm({ reportId, band }: { reportId: string; band: SavingsBa
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [spendBand, setSpendBand] = useState("");
-  const [wantsCall, setWantsCall] = useState(band === "high");
+  const [wantsCall, setWantsCall] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -88,7 +88,7 @@ export function LeadForm({ reportId, band }: { reportId: string; band: SavingsBa
               {band === "high" && (
                 <label className="row small" htmlFor={`${uid}-call`} style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
                   <input id={`${uid}-call`} name="wantsCall" type="checkbox" style={{ width: 20, minHeight: 20, flexShrink: 0, marginTop: 2 }} checked={wantsCall} onChange={(e) => setWantsCall(e.target.checked)} />
-                  <span>Yes, I would like a call with Meterline about committed capacity.</span>
+                  <span>Yes, I would like to book a call with Meterline about committed capacity.</span>
                 </label>
               )}
               {state === "error" && <div className="notice error" role="alert">{message}</div>}

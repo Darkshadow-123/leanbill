@@ -48,10 +48,11 @@ describe("results page", () => {
       expect(html).toContain("Totals use unrounded figures.");
     });
 
-      it("promotes Meterline for savings over $1,000/month without claiming gateway routing extra", async () => {
+      it("promotes Meterline for savings over $1,000/month without claiming gateway routing extra or pre-ticking consent", async () => {
         const html = await render([line({ requestsPerMonth: 2_000_000 })]);
         expect(html).toContain("with Meterline");
         expect(html).toContain("book a call");
+        expect(html).not.toMatch(/type="checkbox"[^>]*\bchecked\b/);
         expect(html).not.toContain("routing gateway sends each request");
       });
 
